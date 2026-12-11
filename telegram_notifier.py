@@ -2,16 +2,26 @@ import os
 import requests
 from typing import Optional
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "8856348501:AAFsLNtALhE8Tjpmx4plzr19LO11TQhlN5g")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "1263089875")
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 
 _cached_chat_id: Optional[str] = TELEGRAM_CHAT_ID if TELEGRAM_CHAT_ID else None
+
+
+def _not_configured() -> bool:
+    """No bot token in the environment means notifications are simply off."""
+    if not TELEGRAM_BOT_TOKEN:
+        print("[TelegramNotifier] TELEGRAM_BOT_TOKEN is not set; skipping notification.")
+        return True
+    return False
 
 def get_latest_chat_id() -> Optional[str]:
     """Retrieves the latest chat ID who sent /start or any message to the bot."""
     global _cached_chat_id
     if _cached_chat_id:
         return _cached_chat_id
+    if _not_configured():
+        return None
 
     try:
         url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates"
